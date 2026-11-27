@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon Namour</title>
+<meta name="description" content="Catálogo de joias. Escolha a peça e fale com a gente pelo WhatsApp.">
+<meta name="theme-color" content="#0B2A5B">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mon Namour">
+<meta property="og:description" content="Catálogo de joias. Escolha a peça e fale com a gente pelo WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/loja.css">
+</head>
+<body>
+
+<div class="splash" id="splash" aria-hidden="true">
+  <svg class="gem" viewBox="0 0 300 260">
+    <path pathLength="1" d="M90 40H210L280 100L150 240L20 100Z"/>
+    <path class="f" pathLength="1" d="M20 100H280M90 40L120 100M150 40L120 100M150 40L180 100M210 40L180 100M120 100L150 240M180 100L150 240"/>
+  </svg>
+</div>
+
+<header><div class="wrap">
+  <a href="#" class="logo">
+    <svg class="mini gem" id="mini" viewBox="0 0 300 260" aria-hidden="true"><path pathLength="1" d="M90 40H210L280 100L150 240L20 100Z"/><path pathLength="1" d="M20 100H280M90 40L120 100M150 40L120 100M150 40L180 100M210 40L180 100M120 100L150 240M180 100L150 240"/></svg>
+    <span class="nome"></span>
+  </a>
+  <input class="busca" id="busca" type="search" placeholder="Buscar joias" aria-label="Buscar joias" oninput="buscar()">
+  <a class="hdr-link" id="zap-geral" target="_blank" rel="noopener">Falar com a loja</a>
+  <button class="ic" id="b-fav" onclick="verFavoritos()" aria-label="Meus favoritos">♥<i class="cb" id="c-fav" hidden></i></button>
+  <button class="ic" id="b-bag" onclick="abrirSacola()" aria-label="Abrir sacola"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><i class="cb" id="c-bag" hidden></i></button>
+</div></header>
+
+<!-- VITRINE -->
+<section id="v-home" class="view">
+  <div class="hero"><div class="wrap">
+    <div>
+      <h1>Joias para usar hoje e guardar para sempre</h1>
+      <p>Escolha a peça, veja os detalhes e fale com a gente direto pelo WhatsApp.</p>
+      <div class="mslot" id="mslot"></div>
+      <button class="btn" onclick="document.getElementById('catalogo').scrollIntoView()">Ver o catálogo</button>
+    </div>
+  </div></div>
+  <div class="wrap" id="vistos"></div>
+  <div class="wrap mk" id="catalogo">
+    <aside class="side"><h2>Categorias</h2><div class="chips" id="chips"></div></aside>
+    <main><div class="mk-h" id="mk-h"></div><div class="grid" id="grid"></div></main>
+  </div>
+</section>
+
+<!-- TELA DO PRODUTO -->
+<section id="v-produto" class="view" hidden><div class="wrap" id="produto"></div></section>
+
+<!-- ADMIN -->
+<section id="v-admin" class="view" hidden><div class="wrap adm">
+  <div class="login" id="login">
+    <h2>Área da loja</h2>
+    <p>Area restrita à loja e adms da loja!.</p>
+    <input type="password" id="senha" placeholder="Senha" autocomplete="current-password">
+    <button class="btn dark" style="width:100%" onclick="entrar()">Entrar</button>
+    <p id="erro" style="color:#B3261E;margin:14px 0 0"></p>
+  </div>
+  <div id="painel" hidden>
+    <div class="ah"><h2>Minhas joias</h2><div class="ahb"><a class="btn line sm" href="#">Ver vitrine</a><button class="btn line sm" onclick="sair()">Sair</button></div></div>
+    <div class="ov" id="ov"></div>
+    <div class="tabs"><button class="on" id="t1" onclick="aba(1)">Joias</button><button id="t2" onclick="aba(2)">Relatório</button><button id="t3" onclick="aba(3)">Backup</button></div>
+    <div id="a1">
+      <div class="toolbar">
+        <input type="search" id="a-q" placeholder="Buscar joia pelo nome" oninput="adm.q=this.value;listar()">
+        <div class="tb2">
+          <select id="a-cat" onchange="adm.cat=this.value;listar()" aria-label="Categoria"></select>
+          <select id="a-ord" onchange="adm.ord=this.value;listar()" aria-label="Ordenar por">
+            <option value="novo">Recentes</option><option value="nome">Nome A–Z</option><option value="menor">Menor preço</option><option value="maior">Maior preço</option><option value="est">Menor estoque</option>
+          </select>
+        </div>
+        <div class="chips2" id="a-st"></div>
+        <div class="tbf"><span id="a-cnt"></span><button class="lk" id="a-limpa" onclick="limparFiltros()" hidden>Limpar filtros</button></div>
+      </div>
+      <div class="list" id="lista"></div>
+    </div>
+    <div class="list" id="rel" hidden></div>
+    <div class="list" id="bkp" hidden></div>
+    <button class="btn dark fab" id="fab" onclick="abrirForm()">+ Nova joia</button>
+  </div>
+</div></section>
+
+<div class="sheet" id="sheet" hidden onclick="if(event.target===this)tentarFechar()">
+  <form id="f">
+    <div class="fh"><h3 id="f-titulo">Nova joia</h3><button type="button" class="x" onclick="tentarFechar()" aria-label="Fechar">✕</button></div>
+    <div class="fbody">
+      <section class="fs"><h4>Fotos <small id="fcount">0/6</small></h4><p class="hint">A primeira é a capa. Toque numa foto para torná-la a capa.</p><div class="pgrid" id="pgrid"></div><input id="p-foto" type="file" accept="image/*" multiple class="vh"></section>
+      <section class="fs"><h4>Informações</h4>
+        <div class="fg"><label for="p-nome">Nome</label><input id="p-nome" required placeholder="Ex.: Anel solitário"></div>
+        <div class="fg"><label for="p-cat">Categoria</label><select id="p-cat"></select></div>
+        <div class="fg"><label for="p-desc">Descrição</label><textarea id="p-desc" required placeholder="Conte o que torna a peça especial..."></textarea></div>
+      </section>
+      <section class="fs"><h4>Preço e estoque</h4>
+        <div class="two">
+          <div class="fg"><label for="p-preco">Preço (R$)</label><input id="p-preco" type="number" inputmode="decimal" step="0.01" min="0.01" required></div>
+          <div class="fg"><label for="p-antigo">Preço antigo</label><input id="p-antigo" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Opcional"></div>
+        </div>
+        <div class="fg"><label for="p-estoque">Quantidade em estoque</label><input id="p-estoque" type="number" inputmode="numeric" min="0" value="1" required></div>
+      </section>
+      <section class="fs"><h4>Variações <small>opcional</small></h4><p class="hint">Para peças em que o cliente escolhe: letra ou número do pingente, cor, tamanho...</p>
+        <div id="og-form"></div>
+        <div class="ogadd"><button type="button" class="btn line sm" onclick="addGrupo('Letra')">+ Letra</button><button type="button" class="btn line sm" onclick="addGrupo('Número')">+ Número</button><button type="button" class="btn line sm" onclick="addGrupo('Cor')">+ Cor</button><button type="button" class="btn line sm" onclick="addGrupo('Tamanho')">+ Tamanho</button><button type="button" class="btn line sm" onclick="addGrupo('Outra')">+ Outra</button></div>
+      </section>
+      <section class="fs"><h4>Detalhes da peça <small>opcional</small></h4>
+        <div class="two">
+          <div class="fg"><label for="p-material">Material</label><input id="p-material" placeholder="Ex.: Aço inox"></div>
+          <div class="fg"><label for="p-banho">Banho</label><input id="p-banho" placeholder="Ex.: Ouro 18k"></div>
+        </div>
+        <div class="two">
+          <div class="fg"><label for="p-tam">Tamanho</label><input id="p-tam" placeholder="Ex.: Aro 16"></div>
+          <div class="fg"><label for="p-peso">Peso</label><input id="p-peso" placeholder="Ex.: 4 g"></div>
+        </div>
+      </section>
+    </div>
+    <div class="ff"><button class="btn line" type="button" onclick="tentarFechar()">Cancelar</button><button class="btn dark" type="submit" style="flex:1">Salvar joia</button></div>
+  </form>
+</div>
+
+<footer><div class="wrap"><span>© <span class="nome-f"></span></span><a href="#admin">Área da loja</a></div></footer>
+<div class="bagov" id="bag" hidden onclick="if(event.target===this)fecharSacola()">
+  <aside class="bagp" role="dialog" aria-modal="true" aria-labelledby="bag-t">
+    <div class="fh"><h3 id="bag-t">Sua sacola</h3><button type="button" class="x" onclick="fecharSacola()" aria-label="Fechar sacola">✕</button></div>
+    <div class="bagb" id="bag-b"></div>
+    <div class="bagf" id="bag-f"></div>
+  </aside>
+</div>
+<div class="lb" id="lb" hidden onclick="this.hidden=true"><img id="lb-img" alt=""></div>
+<div class="dlg" id="dlg" hidden><div class="dbox" role="alertdialog" aria-modal="true" aria-labelledby="dlg-t"><h3 id="dlg-t"></h3><p id="dlg-p"></p><div class="dbtn"><button class="btn line" id="dlg-n">Cancelar</button><button class="btn dark" id="dlg-s">Confirmar</button></div></div></div>
+<div class="toast" id="toast" hidden></div>
+<script src="js/seed.js"></script>
+<script src="js/loja.js"></script>
+</body>
+</html>

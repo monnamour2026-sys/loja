@@ -1,0 +1,9 @@
+name = "loja"
+main = "src/worker.js"
+compatibility_date = "2026-01-01"
+
+# O site (HTML/CSS/JS) é servido direto pela Cloudflare, sem custo de requisições.
+# O Worker só roda nas rotas /api/*.
+[assets]
+directory = "./public"
+run_worker_first = ["/api/*"]
