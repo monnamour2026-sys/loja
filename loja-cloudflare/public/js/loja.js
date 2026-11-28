@@ -1,16 +1,29 @@
 /* ===== CONFIGURE AQUI ===== */
-const NOME_LOJA = "Mon Namour";
-const NUMERO_WHATSAPP = "5567999606447";  // sem espaços, parênteses ou traços, ex: 5567999123456
 const SENHA_ADMIN = null;
 const CATEGORIAS = ["Anéis","Colares","Brincos","Pulseiras","Relógios"];
 /* ========================== */
 
+const CONFIG_PADRAO = {
+  nome: "Mon Namour",
+  whatsapp: "5567999606447",
+  corPrincipal: "#0B2A5B",
+  corBotao: "#1558C9",
+  corDestaque: "#D4B574",
+  corFundo: "#F0F2F5",
+  titulo: "Joias para usar hoje e guardar para sempre",
+  descricao: "Escolha a peça, veja os detalhes e fale com a gente direto pelo WhatsApp.",
+  icone: ""
+};
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const brl = v => 'R$ ' + Number(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const SEED = window.LOJA_SEED;
 let prods = SEED;
 let catalogoLocalPendente = null;
+let config = {...CONFIG_PADRAO};
+let iconeRascunho = "";
+const nomeLoja = () => config.nome;
+const numeroWhatsApp = () => config.whatsapp;
 
 async function api(url, options = {}) {
   const response = await fetch(url, {
@@ -149,14 +162,32 @@ function rSacola() {
     : '<div class="bvz"><p>Sua sacola está vazia.</p><button class="btn dark" onclick="fecharSacola()">Ver o catálogo</button></div>';
   $('bag-f').innerHTML = ok.length ? `<div class="bt"><span>Total</span><span>${brl(totalSac(ok))}</span></div>
     <p class="bn">O pagamento e a entrega a gente combina pelo WhatsApp.${L.length > ok.length ? ' Peças esgotadas não entram na mensagem.' : ''}</p>
-    <a class="btn dark" href="https://wa.me/${NUMERO_WHATSAPP}?text=${encodeURIComponent(msgSacola(ok))}" target="_blank" rel="noopener" onclick="enviarSac()">Enviar tudo no WhatsApp</a>
+    <a class="btn dark" href="https://wa.me/${numeroWhatsApp()}?text=${encodeURIComponent(msgSacola(ok))}" target="_blank" rel="noopener" onclick="enviarSac()">Enviar tudo no WhatsApp</a>
     <div style="text-align:center;margin-top:12px"><button class="lk" onclick="limparSac()">Limpar sacola</button></div>` : '';
 }
 
-/* ----- cabeçalho/rodapé ----- */
-document.querySelectorAll('.nome').forEach(e => e.textContent = NOME_LOJA);
-document.querySelector('.nome-f').textContent = NOME_LOJA;
-$('zap-geral').href = `https://wa.me/${NUMERO_WHATSAPP}?text=${encodeURIComponent('Olá! Vim pelo catálogo da loja.')}`;
+/* ----- identidade da loja ----- */
+function aplicarConfig() {
+  const raiz = document.documentElement;
+  raiz.style.setProperty('--velvet', config.corPrincipal);
+  raiz.style.setProperty('--velvet2', config.corPrincipal);
+  raiz.style.setProperty('--blue', config.corBotao);
+  raiz.style.setProperty('--gold', config.corDestaque);
+  raiz.style.setProperty('--gold-d', config.corDestaque);
+  raiz.style.setProperty('--pearl', config.corFundo);
+  document.querySelectorAll('.nome').forEach(e => e.textContent = nomeLoja());
+  document.querySelector('.nome-f').textContent = nomeLoja();
+  $('hero-titulo').textContent = config.titulo;
+  $('hero-descricao').textContent = config.descricao;
+  $('zap-geral').href = `https://wa.me/${numeroWhatsApp()}?text=${encodeURIComponent('Olá! Vim pelo catálogo da loja.')}`;
+  $('favicon').href = config.icone || 'data:,';
+  document.querySelector('meta[name="description"]').content = config.descricao;
+  document.querySelector('meta[property="og:title"]').content = nomeLoja();
+  document.querySelector('meta[property="og:description"]').content = config.descricao;
+  document.querySelector('meta[name="theme-color"]').content = config.corPrincipal;
+  if (!location.hash.startsWith('#produto-')) document.title = nomeLoja();
+}
+aplicarConfig();
 
 /* ----- vitrine ----- */
 let filtro = 'Todas';
@@ -172,7 +203,7 @@ function cardHtml(p) {
     <a class="info" href="#produto-${p.id}">
       <div class="price">${brl(p.preco)}${p.precoAntigo > p.preco ? `<s>${brl(p.precoAntigo)}</s>` : ''}</div>
       <div class="nm">${esc(p.nome)}</div>
-      <div class="loja">${esc(NOME_LOJA)}</div>
+      <div class="loja">${esc(nomeLoja())}</div>
     </a></div>`;
 }
 function vitrine() {
@@ -233,7 +264,7 @@ async function migrarCatalogoLocal() {
 
 /* ----- tela do produto ----- */
 function verProduto(p) {
-  document.title = `${p.nome} | ${NOME_LOJA}`;
+  document.title = `${p.nome} | ${nomeLoja()}`;
   galeria = fotosDe(p); escolha = {}; conta(p.id, 'v');
   const zap = zapUrl(p);
   const d = p.det || {};
@@ -254,7 +285,7 @@ function verProduto(p) {
         <div class="acoes2"><button class="btn line fv" data-fav="${p.id}" data-txt="1" onclick="fav(${p.id},event)"></button><button class="btn line" onclick="compartilhar(${p.id})">Compartilhar</button></div>
         <h3>Detalhes</h3>
         ${spec ? `<dl class="spec">${spec}</dl>` : ''}<p class="desc">${esc(p.desc)}</p>
-        <div class="seller"><i>${esc(NOME_LOJA[0])}</i><div><b>${esc(NOME_LOJA)}</b><small>A conversa abre com o nome e o valor da peça</small></div></div>
+        <div class="seller"><i>${esc(nomeLoja()[0])}</i><div><b>${esc(nomeLoja())}</b><small>A conversa abre com o nome e o valor da peça</small></div></div>
       </div>
     </div>${vistosHtml(p.id)}<div class="pgap"></div>`;
   registrarVisto(p.id); rOpc(p); sinc();
@@ -265,7 +296,7 @@ function zapUrl(p) {
   const msg = p.estoque > 0
     ? `Olá! Tenho interesse nesta peça: *${p.nome}*${o ? ` (${o})` : ''} (${brl(precoDe(p, escolha))}). Ainda está disponível?${link}`
     : `Olá! Vi a peça *${p.nome}* no catálogo, mas está esgotada. Vocês vão repor?${link}`;
-  return `https://wa.me/${NUMERO_WHATSAPP}?text=${encodeURIComponent(msg)}`;
+  return `https://wa.me/${numeroWhatsApp()}?text=${encodeURIComponent(msg)}`;
 }
 function zapOk(id) {
   const p = prods.find(x => x.id === id), falta = p && p.estoque > 0 && opcs(p).find(g => !escolha[g.nome]);
@@ -302,7 +333,7 @@ function rota() {
   ['home','produto','admin'].forEach(v => $('v-'+v).hidden = true);
   $('sheet').hidden = true; $('lb').hidden = true; fecharSacola();
   document.body.dataset.v = h.startsWith('produto-') ? 'produto' : h === 'admin' ? 'admin' : 'home';
-  document.title = NOME_LOJA;
+  document.title = nomeLoja();
   if (h.startsWith('produto-')) {
     const p = prods.find(x => String(x.id) === h.slice(8));
     if (p) { verProduto(p); $('v-produto').hidden = false; scrollTo(0,0); return; }
@@ -355,7 +386,7 @@ async function sair() {
 }
 function painel() {
   $('login').hidden = logado; $('painel').hidden = !logado;
-  if (logado) { try { localStorage.setItem('joias_sessao', Date.now() + SESSAO_H * 3600e3); } catch(e) {} renderAdm(); aba(1); }
+  if (logado) { try { localStorage.setItem('joias_sessao', Date.now() + SESSAO_H * 3600e3); } catch(e) {} renderAdm(); preencherConfig(); aba(1); }
   else $('senha').focus();
 }
 function renderAdm() { visao(); listar(); }
@@ -390,10 +421,94 @@ async function est(id, d) {
   p.estoque = novo; if (await salvar()) renderAdm(); else p.estoque = ant;
 }
 function aba(n) {
-  $('a1').hidden = n !== 1; $('rel').hidden = n !== 2; $('bkp').hidden = n !== 3; $('fab').hidden = n !== 1;
-  [1,2,3].forEach(i => $('t' + i).classList.toggle('on', i === n));
+  $('a1').hidden = n !== 1; $('rel').hidden = n !== 2; $('bkp').hidden = n !== 3;
+  $('config-form').hidden = n !== 4; $('fab').hidden = n !== 1;
+  [1,2,3,4].forEach(i => $('t' + i).classList.toggle('on', i === n));
   if (n === 2) relatorio(); if (n === 3) bkp();
 }
+function preencherConfig() {
+  $('cfg-nome').value = config.nome;
+  $('cfg-whatsapp').value = config.whatsapp;
+  $('cfg-cor-principal').value = config.corPrincipal;
+  $('cfg-cor-botao').value = config.corBotao;
+  $('cfg-cor-destaque').value = config.corDestaque;
+  $('cfg-cor-fundo').value = config.corFundo;
+  $('cfg-titulo').value = config.titulo;
+  $('cfg-descricao').value = config.descricao;
+  iconeRascunho = config.icone;
+  $('cfg-preview').src = iconeRascunho;
+  $('cfg-preview').hidden = !iconeRascunho;
+  $('cfg-icone').value = '';
+}
+function lerIcone(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Não foi possível ler a imagem selecionada.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('O arquivo selecionado não é uma imagem válida.'));
+      img.onload = () => {
+        const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
+        if (!ctx) { reject(new Error('Não foi possível processar a imagem.')); return; }
+        canvas.width = 128; canvas.height = 128;
+        const escala = Math.max(128 / img.width, 128 / img.height);
+        const largura = img.width * escala, altura = img.height * escala;
+        ctx.drawImage(img, (128 - largura) / 2, (128 - altura) / 2, largura, altura);
+        resolve(canvas.toDataURL('image/png'));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+$('cfg-icone').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    iconeRascunho = await lerIcone(file);
+    $('cfg-preview').src = iconeRascunho;
+    $('cfg-preview').hidden = false;
+  } catch (error) {
+    aviso(error.message, 'erro');
+    e.target.value = '';
+  }
+});
+$('config-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const novo = {
+    nome: $('cfg-nome').value.trim(),
+    whatsapp: $('cfg-whatsapp').value.replace(/\D/g, ''),
+    corPrincipal: $('cfg-cor-principal').value,
+    corBotao: $('cfg-cor-botao').value,
+    corDestaque: $('cfg-cor-destaque').value,
+    corFundo: $('cfg-cor-fundo').value,
+    titulo: $('cfg-titulo').value.trim(),
+    descricao: $('cfg-descricao').value.trim(),
+    icone: iconeRascunho
+  };
+  if (!/^\d{10,15}$/.test(novo.whatsapp)) {
+    aviso('Informe o WhatsApp com DDI e DDD, usando de 10 a 15 números.', 'erro');
+    return;
+  }
+  try {
+    await api('/api/settings', {method: 'PUT', body: JSON.stringify(novo)});
+    config = novo;
+    aplicarConfig();
+    if (location.hash.startsWith('#produto-')) {
+      const p = prods.find(x => String(x.id) === location.hash.slice(9));
+      if (p) {
+        document.title = `${p.nome} | ${nomeLoja()}`;
+        document.querySelector('.seller i').textContent = nomeLoja()[0];
+        document.querySelector('.seller b').textContent = nomeLoja();
+        rOpc(p);
+      }
+    } else if (!location.hash || location.hash === '#') vitrine();
+    preencherConfig();
+    aviso('Personalização salva', 'ok');
+  } catch (error) {
+    aviso(error.message, 'erro');
+  }
+});
 async function relatorio() {
   try {
     const st = await api('/api/stats');
@@ -431,7 +546,7 @@ async function baixarBackup() {
   try {
     const d = {app:'loja-joias', versao:1, geradoEm:new Date().toISOString(), produtos:prods, stats:await api('/api/stats')};
     const a = document.createElement('a'), url = URL.createObjectURL(new Blob([JSON.stringify(d)], {type:'application/json'}));
-    a.href = url; a.download = `backup-${NOME_LOJA.toLowerCase().replace(/\W+/g, '-')}-${new Date().toISOString().slice(0,10)}.json`;
+    a.href = url; a.download = `backup-${nomeLoja().toLowerCase().replace(/\W+/g, '-')}-${new Date().toISOString().slice(0,10)}.json`;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
     try { localStorage.setItem('joias_backup_em', Date.now()); } catch(e) {}
     aviso('Backup baixado', 'ok'); renderAdm(); bkp();
@@ -553,7 +668,7 @@ function abertura() {
     const g = s.querySelector('svg'), a = g.getBoundingClientRect(), b = mini.getBoundingClientRect();
     const k = b.width / a.width, dx = b.left + b.width/2 - (a.left + a.width/2), dy = b.top + b.height/2 - (a.top + a.height/2);
     g.animate([{transform:'none'},{transform:`translate(${dx}px,${dy}px) scale(${k})`}], {duration:750, easing:'cubic-bezier(.65,0,.35,1)', fill:'forwards'});
-    s.animate([{background:'rgba(11,42,91,1)'},{background:'rgba(11,42,91,0)'}], {duration:750, fill:'forwards'})
+    s.animate([{opacity:1},{opacity:0}], {duration:750, fill:'forwards'})
       .finished.then(() => { s.remove(); mini.style.opacity = 1; });
   };
   s.onclick = fim; setTimeout(fim, 2500);
@@ -566,6 +681,11 @@ mq.addEventListener('change', moverBusca); moverBusca();
 
 async function iniciar() {
   try {
+    try { config = {...CONFIG_PADRAO, ...await api('/api/settings')}; }
+    catch (error) {
+      console.error('Não foi possível carregar as configurações da loja:', error);
+      aviso('Não foi possível carregar as personalizações da loja. Exibindo os valores padrão.', 'erro');
+    }
     let cache;
     try { cache = JSON.parse(localStorage.getItem('joias_produtos')); } catch(e) {}
     let migracaoConferida = false;
@@ -590,6 +710,7 @@ async function iniciar() {
     console.error('Não foi possível carregar o catálogo do Turso:', error);
     aviso(`Não foi possível conectar ao banco de dados. Exibindo catálogo local: ${error.message}`, 'erro');
   }
+  aplicarConfig();
   rota();
   sinc();
   if (logado) await migrarCatalogoLocal();

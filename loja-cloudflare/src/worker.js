@@ -48,6 +48,9 @@ async function iniciar(env) {
       product_id INTEGER PRIMARY KEY REFERENCES products(id) ON DELETE CASCADE,
       views INTEGER NOT NULL DEFAULT 0, whatsapp_clicks INTEGER NOT NULL DEFAULT 0,
       shares INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)`,
+    `CREATE TABLE IF NOT EXISTS site_settings (
+      id INTEGER PRIMARY KEY CHECK(id = 1), data_json TEXT NOT NULL,
+      updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)`,
     "CREATE INDEX IF NOT EXISTS idx_products_categoria ON products(categoria)"
   ], "write");
   const mig = await c.execute({ sql: "SELECT version FROM schema_migrations WHERE version = ?", args: ["001_initial_schema"] });
@@ -118,6 +121,34 @@ export default {
       }
       if (path === "/api/admin" && metodo === "GET") {
         return await sessaoValida(req, env) ? json({ ok: true }) : json({ ok: false }, 401);
+      }
+      if (path === "/api/settings" && metodo === "GET") {
+        const c = await banco(env);
+        const r = await c.execute("SELECT data_json FROM site_settings WHERE id = 1");
+        return json(r.rows.length ? JSON.parse(r.rows[0].data_json) : {});
+      }
+      if (path === "/api/settings" && metodo === "PUT") {
+        if (!await sessaoValida(req, env)) return nao_autorizado();
+        const s = await corpo();
+        const coresValidas = s && ["corPrincipal", "corBotao", "corDestaque", "corFundo"]
+          .every(k => typeof s[k] === "string" && /^#[0-9a-fA-F]{6}$/.test(s[k]));
+        const iconeValido = s && typeof s.icone === "string" &&
+          s.icone.length <= 300000 && (!s.icone || /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(s.icone));
+        if (!s || typeof s !== "object" || Array.isArray(s) ||
+          typeof s.nome !== "string" || !s.nome.trim() || s.nome.length > 60 ||
+          typeof s.whatsapp !== "string" || !/^\d{10,15}$/.test(s.whatsapp) ||
+          !coresValidas || !iconeValido ||
+          typeof s.titulo !== "string" || !s.titulo.trim() || s.titulo.length > 120 ||
+          typeof s.descricao !== "string" || !s.descricao.trim() || s.descricao.length > 240) {
+          return json({ ok: false, erro: "Personalização inválida. Confira os campos e tente novamente." }, 400);
+        }
+        const c = await banco(env);
+        await c.execute({
+          sql: `INSERT INTO site_settings (id, data_json) VALUES (1, ?)
+            ON CONFLICT(id) DO UPDATE SET data_json = excluded.data_json, updated_at = CURRENT_TIMESTAMP`,
+          args: [JSON.stringify(s)]
+        });
+        return vazio();
       }
 
       if (path === "/api/products" && metodo === "GET") {

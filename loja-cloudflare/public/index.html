@@ -9,6 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Mon Namour">
 <meta property="og:description" content="Catálogo de joias. Escolha a peça e fale com a gente pelo WhatsApp.">
+<link rel="icon" id="favicon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -38,8 +39,8 @@
 <section id="v-home" class="view">
   <div class="hero"><div class="wrap">
     <div>
-      <h1>Joias para usar hoje e guardar para sempre</h1>
-      <p>Escolha a peça, veja os detalhes e fale com a gente direto pelo WhatsApp.</p>
+      <h1 id="hero-titulo">Joias para usar hoje e guardar para sempre</h1>
+      <p id="hero-descricao">Escolha a peça, veja os detalhes e fale com a gente direto pelo WhatsApp.</p>
       <div class="mslot" id="mslot"></div>
       <button class="btn" onclick="document.getElementById('catalogo').scrollIntoView()">Ver o catálogo</button>
     </div>
@@ -66,7 +67,7 @@
   <div id="painel" hidden>
     <div class="ah"><h2>Minhas joias</h2><div class="ahb"><a class="btn line sm" href="#">Ver vitrine</a><button class="btn line sm" onclick="sair()">Sair</button></div></div>
     <div class="ov" id="ov"></div>
-    <div class="tabs"><button class="on" id="t1" onclick="aba(1)">Joias</button><button id="t2" onclick="aba(2)">Relatório</button><button id="t3" onclick="aba(3)">Backup</button></div>
+    <div class="tabs"><button class="on" id="t1" onclick="aba(1)">Joias</button><button id="t2" onclick="aba(2)">Relatório</button><button id="t3" onclick="aba(3)">Backup</button><button id="t4" onclick="aba(4)">Personalizar</button></div>
     <div id="a1">
       <div class="toolbar">
         <input type="search" id="a-q" placeholder="Buscar joia pelo nome" oninput="adm.q=this.value;listar()">
@@ -83,6 +84,26 @@
     </div>
     <div class="list" id="rel" hidden></div>
     <div class="list" id="bkp" hidden></div>
+    <form class="list settings" id="config-form" hidden>
+      <section class="fs"><h4>Identidade da loja</h4>
+        <div class="fg"><label for="cfg-nome">Nome da loja</label><input id="cfg-nome" maxlength="60" required></div>
+        <div class="fg"><label for="cfg-whatsapp">WhatsApp com código do país</label><input id="cfg-whatsapp" inputmode="numeric" placeholder="5567999606447" required><small class="hint">Somente números, incluindo DDI e DDD.</small></div>
+        <div class="fg"><label for="cfg-icone">Foto da aba do navegador</label><input id="cfg-icone" type="file" accept="image/png,image/jpeg,image/webp"><small class="hint">Imagem quadrada recomendada. Deixe vazio para manter a atual.</small><img id="cfg-preview" class="icon-preview" alt="Prévia do ícone da loja" hidden></div>
+      </section>
+      <section class="fs"><h4>Cores do site</h4>
+        <div class="two">
+          <div class="fg"><label for="cfg-cor-principal">Cor principal</label><input id="cfg-cor-principal" type="color"></div>
+          <div class="fg"><label for="cfg-cor-botao">Cor dos botões</label><input id="cfg-cor-botao" type="color"></div>
+          <div class="fg"><label for="cfg-cor-destaque">Cor de destaque</label><input id="cfg-cor-destaque" type="color"></div>
+          <div class="fg"><label for="cfg-cor-fundo">Cor de fundo</label><input id="cfg-cor-fundo" type="color"></div>
+        </div>
+      </section>
+      <section class="fs"><h4>Texto da página inicial</h4>
+        <div class="fg"><label for="cfg-titulo">Título principal</label><input id="cfg-titulo" maxlength="120" required></div>
+        <div class="fg"><label for="cfg-descricao">Descrição</label><textarea id="cfg-descricao" maxlength="240" required></textarea></div>
+      </section>
+      <div class="settings-actions"><button class="btn line" type="button" onclick="preencherConfig()">Descartar alterações</button><button class="btn dark" type="submit">Salvar personalização</button></div>
+    </form>
     <button class="btn dark fab" id="fab" onclick="abrirForm()">+ Nova joia</button>
   </div>
 </div></section>

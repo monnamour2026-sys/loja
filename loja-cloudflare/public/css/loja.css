@@ -16,7 +16,7 @@ header .wrap{display:flex;align-items:center;gap:24px;height:64px}
 .busca:focus{outline:0;background:#fff;color:var(--ink);border-color:var(--gold)}
 .hdr-link{margin-left:auto;color:#fff;font-size:.92rem;white-space:nowrap;border-bottom:1px solid var(--gold);padding-bottom:2px}
 
-.hero{background:radial-gradient(circle at 78% 50%,#1D54B3 0%,var(--velvet) 62%);color:#fff;overflow:hidden}
+.hero{background:radial-gradient(circle at 78% 50%,var(--blue) 0%,var(--velvet) 62%);color:#fff;overflow:hidden}
 .hero .wrap{padding-top:34px;padding-bottom:34px}
 .hero h1{font:400 clamp(1.7rem,4.2vw,2.9rem)/1.12 var(--serif);margin-bottom:14px;max-width:20ch}
 .hero p{font-weight:300;max-width:36ch;color:#D5DEF0;margin-bottom:22px}
@@ -25,7 +25,7 @@ header .wrap{display:flex;align-items:center;gap:24px;height:64px}
 .mini{width:32px;height:28px;flex:none;opacity:0}
 .mini path{stroke-width:8}
 .splash{position:fixed;inset:0;z-index:200;background:var(--velvet);display:grid;place-items:center;cursor:pointer}
-.splash svg{width:min(56vw,240px);filter:drop-shadow(0 0 28px rgba(212,181,116,.4))}
+.splash svg{width:min(56vw,240px);filter:drop-shadow(0 0 28px var(--gold))}
 .splash path{animation:draw 2s ease-out both}
 .splash .f{animation-delay:.5s}
 @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
@@ -179,6 +179,11 @@ footer a:hover{color:var(--gold)}
 .login input{text-align:center;margin-bottom:14px}
 .ah{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px}
 .list{background:#fff;border-radius:12px;padding:4px 16px;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.settings{padding:20px;margin-top:12px}
+.settings .fs{padding-bottom:10px}
+.settings input[type=color]{height:46px;padding:5px}
+.settings-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.icon-preview{width:64px;height:64px;object-fit:cover;border:1px solid var(--line);border-radius:10px;margin-top:10px}
 label{display:block;font-size:.88rem;color:var(--mute);margin:0 0 6px}
 .fg{margin-bottom:16px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
